@@ -1,0 +1,201 @@
+\subsection{Przykład działania algorytmu krok po kroku}
+
+Do prezentacji działania algorytmu wybrano wariant Best-First (algorytm Little'a) na instancji o rozmiarze $N = 4$. Wartości kosztów mieszczą się w zakresie 10--99. Element $C[0][2] = 47$ odpowiada dwóm ostatnim cyfrom numeru indeksu.
+
+\subsubsection{Macierz wejściowa}
+
+\[
+C = \begin{pmatrix}
+-1 & 20 & 47 & 15 \\
+35 & -1 & 30 & 25 \\
+18 & 42 & -1 & 10 \\
+22 & 33 & 55 & -1
+\end{pmatrix}
+\]
+
+\subsubsection{Krok 0 -- Redukcja macierzy początkowej}
+
+Redukcja macierzy polega na odjęciu od każdego wiersza, a następnie od każdej kolumny, wartości minimalnej. Suma odjętych wartości stanowi dolne ograniczenie kosztu dowolnej trasy.
+
+\textbf{Redukcja wierszy:}
+\begin{itemize}
+    \item Wiersz 0: minimum $= 15$, po odjęciu: $[-1,\ 5,\ 32,\ 0]$
+    \item Wiersz 1: minimum $= 25$, po odjęciu: $[10,\ -1,\ 5,\ 0]$
+    \item Wiersz 2: minimum $= 10$, po odjęciu: $[8,\ 32,\ -1,\ 0]$
+    \item Wiersz 3: minimum $= 22$, po odjęciu: $[0,\ 11,\ 33,\ -1]$
+\end{itemize}
+
+Łączna redukcja wierszy: $15 + 25 + 10 + 22 = 72$.
+
+Macierz po redukcji wierszy:
+\[
+\begin{pmatrix}
+-1 &  5 & 32 &  0 \\
+10 & -1 &  5 &  0 \\
+ 8 & 32 & -1 &  0 \\
+ 0 & 11 & 33 & -1
+\end{pmatrix}
+\]
+
+\textbf{Redukcja kolumn:}
+\begin{itemize}
+    \item Kolumna 0: minimum $= 0$ (zero już występuje w wierszu 3)
+    \item Kolumna 1: minimum $= 5$, po odjęciu: $[0,\ -1,\ 27,\ 6]$
+    \item Kolumna 2: minimum $= 5$, po odjęciu: $[27,\ 0,\ -1,\ 28]$
+    \item Kolumna 3: minimum $= 0$ (zera już występują)
+\end{itemize}
+
+Łączna redukcja kolumn: $0 + 5 + 5 + 0 = 10$.
+
+Macierz po pełnej redukcji:
+\[
+M_0 = \begin{pmatrix}
+-1 &  0 & 27 &  0 \\
+10 & -1 &  0 &  0 \\
+ 8 & 27 & -1 &  0 \\
+ 0 &  6 & 28 & -1
+\end{pmatrix}
+\]
+
+\textbf{Dolne ograniczenie korzenia: $LB = 72 + 10 = 82$.}
+
+
+\subsubsection{Krok 1 -- Wybór krawędzi do podziału}
+
+W zredukowanej macierzy $M_0$ wyszukujemy zero o~maksymalnej karze za niewybranie. Kara dla zera w~pozycji $(i,j)$ obliczana jest jako suma: minimum w~wierszu $i$ (z~pominięciem kolumny $j$) oraz minimum w~kolumnie $j$ (z~pominięciem wiersza $i$).
+
+\begin{table}[H]
+\centering
+\caption{Obliczanie kar dla zer w macierzy $M_0$}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Pozycja $(i,j)$} & \textbf{Min w wierszu $i$} & \textbf{Min w kolumnie $j$} & \textbf{Kara} \\
+\hline
+$(0,1)$ & $\min(27, 0) = 0$ & $\min(27, 6) = 6$ & $6$ \\
+\hline
+$(0,3)$ & $\min(0, 27) = 0$ & $\min(0, 0) = 0$ & $0$ \\
+\hline
+$(1,2)$ & $\min(10, 0) = 0$ & $\min(27, 28) = 27$ & $\mathbf{27}$ \\
+\hline
+$(1,3)$ & $\min(10, 0) = 0$ & $\min(0, 0) = 0$ & $0$ \\
+\hline
+$(2,3)$ & $\min(8, 27) = 8$ & $\min(0, 0) = 0$ & $8$ \\
+\hline
+$(3,0)$ & $\min(6, 28) = 6$ & $\min(10, 8) = 8$ & $14$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Największa kara wynosi $27$ i~odpowiada pozycji $(1,2)$. Oznacza to, że pominięcie krawędzi $1 \rightarrow 2$ najbardziej podniesie dolne ograniczenie.
+
+\textbf{Krawędź wybrana do podziału: $(1, 2)$.}
+
+\subsubsection{Krok 2a -- Węzeł z~krawędzią $(1,2)$}
+
+Włączamy krawędź $1 \rightarrow 2$ do rozwiązania. Modyfikujemy macierz:
+\begin{itemize}
+    \item Zerujemy wiersz 1 (z~miasta 1 już nie wychodzimy).
+    \item Zerujemy kolumnę 2 (do miasta 2 już nie wchodzimy).
+    \item Ustawiamy $C[2][0] = -1$, aby zapobiec przedwczesnemu zamknięciu podcyklu $1 \rightarrow 2 \rightarrow 0$.
+\end{itemize}
+
+\[
+M_1 = \begin{pmatrix}
+-1 &  0 & -1 &  0 \\
+-1 & -1 & -1 & -1 \\
+-1 & 27 & -1 &  0 \\
+ 0 &  6 & -1 & -1
+\end{pmatrix}
+\]
+
+Po redukcji: każdy aktywny wiersz i~kolumna zawiera zero, więc koszt redukcji wynosi $0$.
+
+\textbf{Dolne ograniczenie: $LB = 82 + 0 = 82$, poziom $= 1$, krawędzie $= \{(1,2)\}$.}
+
+\subsubsection{Krok 2b -- Węzeł bez krawędzi $(1,2)$}
+
+Wykluczamy krawędź $1 \rightarrow 2$: ustawiamy $C[1][2] = -1$.
+
+\[
+M_1' = \begin{pmatrix}
+-1 &  0 & 27 &  0 \\
+10 & -1 & -1 &  0 \\
+ 8 & 27 & -1 &  0 \\
+ 0 &  6 & 28 & -1
+\end{pmatrix}
+\]
+
+Po redukcji: wiersz 1 nadal zawiera zero (w~kolumnie 3), pozostałe wiersze i~kolumny bez zmian. Koszt redukcji $= 0$.
+
+\textbf{Dolne ograniczenie: $LB = 82 + 0 = 82$, poziom $= 0$, krawędzie $= \emptyset$.}
+
+
+\subsubsection{Krok 3 -- Wybór węzła z~kopca}
+
+Oba węzły mają dolne ograniczenie $LB = 82$. Kopiec (min-heap) wybiera węzeł z~krawędzią $(1,2)$, ponieważ ma wyższy poziom (bliżej rozwiązania).
+
+W~macierzy $M_1$ ponownie szukamy zera o~maksymalnej karze:
+\begin{itemize}
+    \item $(0,1)$: kara $= 0 + 6 = 6$
+    \item $(0,3)$: kara $= 0 + 0 = 0$
+    \item $(2,3)$: kara $= 27 + 0 = 27$
+    \item $(3,0)$: kara $= 6 + \infty = \infty$ (krawędź wymuszona -- jedyne zero w~kolumnie 0)
+\end{itemize}
+
+Krawędź $(3,0)$ ma karę $\infty$, co oznacza, że jest wymuszona -- nie ma innej opcji wyjścia z~kolumny 0.
+
+\textbf{Krawędź wybrana do podziału: $(3, 0)$.}
+
+\subsubsection{Krok 4 -- Węzeł z~krawędzią $(3,0)$}
+
+Włączamy krawędź $3 \rightarrow 0$. Zerujemy wiersz 3 i~kolumnę 0:
+
+\[
+M_2 = \begin{pmatrix}
+-1 &  0 & -1 &  0 \\
+-1 & -1 & -1 & -1 \\
+-1 & 27 & -1 &  0 \\
+-1 & -1 & -1 & -1
+\end{pmatrix}
+\]
+
+Pozostały dwa aktywne wiersze (0 i~2) oraz dwie aktywne kolumny (1 i~3). Poziom $= N - 2 = 2$, więc stosujemy optymalizację dla podproblemu $2 \times 2$.
+
+\textbf{Dwa możliwe przypisania:}
+\begin{itemize}
+    \item Opcja A: $(0 \rightarrow 1) + (2 \rightarrow 3) = 0 + 0 = 0$
+    \item Opcja B: $(0 \rightarrow 3) + (2 \rightarrow 1) = 0 + 27 = 27$
+\end{itemize}
+
+Wybieramy opcję A o~koszcie $0$.
+
+\textbf{Dolne ograniczenie: $LB = 82 + 0 = 82$, poziom $= 4$ (kompletne rozwiązanie).}
+
+Wybrane krawędzie: $\{(1,2),\ (3,0),\ (0,1),\ (2,3)\}$.
+
+\subsubsection{Krok 5 -- Rekonstrukcja trasy}
+
+Z~wybranych krawędzi budujemy mapę następników:
+\begin{itemize}
+    \item $0 \rightarrow 1$
+    \item $1 \rightarrow 2$
+    \item $2 \rightarrow 3$
+    \item $3 \rightarrow 0$
+\end{itemize}
+
+Trasa zaczynając od miasta 0: $\mathbf{0 \rightarrow 1 \rightarrow 2 \rightarrow 3 \rightarrow 0}$.
+
+\textbf{Weryfikacja kosztu z~oryginalnej macierzy:}
+\begin{itemize}
+    \item $C[0][1] = 20$
+    \item $C[1][2] = 30$
+    \item $C[2][3] = 10$
+    \item $C[3][0] = 22$
+\end{itemize}
+
+\vspace{10pt}
+\noindent\fbox{\parbox{\textwidth}{
+\centering
+\textbf{Rozwiązanie optymalne:} $0 \rightarrow 1 \rightarrow 2 \rightarrow 3 \rightarrow 0$ \\[4pt]
+\textbf{Koszt:} $20 + 30 + 10 + 22 = \mathbf{82}$
+}}

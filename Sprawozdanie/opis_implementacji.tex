@@ -1,0 +1,39 @@
+\section{Opis implementacji algorytmu}
+
+\subsection{Funkcja obliczająca ograniczenie -- redukcja macierzy}
+
+Dolne ograniczenie (lower bound) obliczane jest przez funkcję \texttt{ReduceMatrix}. Przyjmuje ona macierz kosztów oraz rozmiar problemu $N$ i~zwraca sumę redukcji, która stanowi dolne ograniczenie kosztu dowolnej trasy w~danym poddrzewie.
+
+Działanie funkcji przebiega w~dwóch fazach:
+
+\begin{enumerate}
+    \item \textbf{Redukcja wierszy.} Dla każdego wiersza $i$ ($0 \leq i < N$):
+    \begin{itemize}
+        \item Wyznacz minimum $r_i$ spośród elementów wiersza, pomijając wartości $-1$ (brak krawędzi).
+        \item Jeśli $r_i > 0$, odejmij $r_i$ od każdego elementu wiersza różnego od $-1$.
+        \item Dodaj $r_i$ do łącznej sumy redukcji.
+    \end{itemize}
+    Po tej fazie każdy aktywny wiersz zawiera co najmniej jedno zero.
+
+    \item \textbf{Redukcja kolumn.} Dla każdej kolumny $j$ ($0 \leq j < N$):
+    \begin{itemize}
+        \item Wyznacz minimum $c_j$ spośród elementów kolumny, pomijając wartości $-1$.
+        \item Jeśli $c_j > 0$, odejmij $c_j$ od każdego elementu kolumny różnego od $-1$.
+        \item Dodaj $c_j$ do łącznej sumy redukcji.
+    \end{itemize}
+    Po tej fazie każda aktywna kolumna również zawiera co najmniej jedno zero.
+\end{enumerate}
+
+Łączna suma redukcji:
+\[
+    LB_{\text{redukcja}} = \sum_{i=0}^{N-1} r_i + \sum_{j=0}^{N-1} c_j
+\]
+
+w~każdym cyklu Hamiltona każde miasto musi mieć dokładnie jedną krawędź wychodzącą (wiersz) i~jedną wchodzącą (kolumna). Minimalna wartość w~wierszu to dolna granica kosztu krawędzi wychodzącej z~danego miasta, analogicznie dla kolumn. Suma tych minimów jest więc dolnym ograniczeniem kosztu dowolnej trasy.
+
+Dla węzła dziecka dolne ograniczenie obliczane jest jako:
+\[
+    LB_{\text{dziecko}} = LB_{\text{rodzic}} + \text{koszt\_krawędzi} + LB_{\text{redukcja nowej macierzy}}
+\]
+
+Wartość $-1$ w~macierzy oznacza brak krawędzi (przekątna, wyzerowane wiersze/kolumny, zablokowane krawędzie). Funkcja pomija te elementy zarówno przy szukaniu minimum, jak i~przy odejmowaniu.
